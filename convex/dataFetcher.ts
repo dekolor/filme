@@ -7,6 +7,7 @@
 import { internalMutation, internalAction, internalQuery } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { v } from "convex/values";
+import { DateTime } from "luxon";
 import { processInBatches } from "./lib/asyncUtils";
 import { normalizeMovieName } from "./lib/movieUtils";
 
@@ -101,10 +102,15 @@ export const fetchMoviesScheduled = internalAction({
   handler: async (ctx) => {
     console.log("🎬 Starting scheduled movie fetch...");
 
+    const until = DateTime.now()
+      .setZone("Europe/Bucharest")
+      .plus({ years: 1 })
+      .toISODate();
+
     try {
       // Fetch cinemas from Cinema City API
       const cinemasResponse = await fetch(
-        "https://www.cinemacity.ro/ro/data-api-service/v1/quickbook/10107/cinemas/with-event/until/2026-04-06?attr=&lang=ro_RO",
+        `https://www.cinemacity.ro/ro/data-api-service/v1/quickbook/10107/cinemas/with-event/until/${until}?attr=&lang=ro_RO`,
       );
       const cinemasData = (await cinemasResponse.json()) as CinemasResponse;
       const cinemas = cinemasData.body.cinemas;
@@ -170,7 +176,7 @@ export const fetchMoviesScheduled = internalAction({
         try {
           // Fetch available dates for this cinema
           const datesResponse = await fetch(
-            `https://www.cinemacity.ro/ro/data-api-service/v1/quickbook/10107/dates/in-cinema/${cinema.id}/until/2026-04-06?attr=&lang=en_GB`,
+            `https://www.cinemacity.ro/ro/data-api-service/v1/quickbook/10107/dates/in-cinema/${cinema.id}/until/${until}?attr=&lang=en_GB`,
           );
           const datesData = (await datesResponse.json()) as DatesResponse;
           const dates = datesData.body.dates;
