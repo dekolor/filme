@@ -7,7 +7,7 @@
 import { describe, test, expect } from "vitest";
 import { convexTest } from "convex-test";
 import schema from "../schema";
-import { api } from "../_generated/api";
+import { api, internal } from "../_generated/api";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -80,7 +80,7 @@ describe("createCinemas", () => {
   test("inserts a new cinema and returns count=1", async () => {
     const t = convexTest(schema);
 
-    const result = await t.mutation(api.cinemas.createCinemas, {
+    const result = await t.mutation(internal.cinemas.createCinemas, {
       cinemas: [makeCinema({ externalId: 101 })],
     });
 
@@ -90,12 +90,12 @@ describe("createCinemas", () => {
   test("upserting same externalId updates the record — count stays 0 on second call", async () => {
     const t = convexTest(schema);
 
-    const first = await t.mutation(api.cinemas.createCinemas, {
+    const first = await t.mutation(internal.cinemas.createCinemas, {
       cinemas: [makeCinema({ externalId: 201, displayName: "Original Name" })],
     });
     expect(first.count).toBe(1);
 
-    const second = await t.mutation(api.cinemas.createCinemas, {
+    const second = await t.mutation(internal.cinemas.createCinemas, {
       cinemas: [makeCinema({ externalId: 201, displayName: "Updated Name" })],
     });
     expect(second.count).toBe(0);
@@ -108,7 +108,7 @@ describe("createCinemas", () => {
   test("batch inserts multiple distinct cinemas — count equals total new cinemas", async () => {
     const t = convexTest(schema);
 
-    const result = await t.mutation(api.cinemas.createCinemas, {
+    const result = await t.mutation(internal.cinemas.createCinemas, {
       cinemas: [
         makeCinema({ externalId: 301, displayName: "Cinema A", groupId: "GA" }),
         makeCinema({ externalId: 302, displayName: "Cinema B", groupId: "GB" }),
@@ -122,11 +122,11 @@ describe("createCinemas", () => {
   test("mixed batch: some new, some existing — count reflects only new inserts", async () => {
     const t = convexTest(schema);
 
-    await t.mutation(api.cinemas.createCinemas, {
+    await t.mutation(internal.cinemas.createCinemas, {
       cinemas: [makeCinema({ externalId: 401, groupId: "GA" })],
     });
 
-    const result = await t.mutation(api.cinemas.createCinemas, {
+    const result = await t.mutation(internal.cinemas.createCinemas, {
       cinemas: [
         makeCinema({ externalId: 401, groupId: "GA" }), // existing
         makeCinema({ externalId: 402, displayName: "New Cinema", groupId: "GB" }), // new
@@ -145,7 +145,7 @@ describe("getAllCinemas", () => {
   test("returns all cinemas when no limit specified", async () => {
     const t = convexTest(schema);
 
-    await t.mutation(api.cinemas.createCinemas, {
+    await t.mutation(internal.cinemas.createCinemas, {
       cinemas: [
         makeCinema({ externalId: 501, displayName: "Cinema X", groupId: "GX" }),
         makeCinema({ externalId: 502, displayName: "Cinema Y", groupId: "GY" }),
@@ -164,7 +164,7 @@ describe("getAllCinemas", () => {
   test("limit slices results to the specified number", async () => {
     const t = convexTest(schema);
 
-    await t.mutation(api.cinemas.createCinemas, {
+    await t.mutation(internal.cinemas.createCinemas, {
       cinemas: [
         makeCinema({ externalId: 601, displayName: "Limit Cinema 1", groupId: "GL1" }),
         makeCinema({ externalId: 602, displayName: "Limit Cinema 2", groupId: "GL2" }),
@@ -185,7 +185,7 @@ describe("getAllCinemas", () => {
     const userLat = 44.4268;   // Bucharest
     const userLon = 26.1025;
 
-    await t.mutation(api.cinemas.createCinemas, {
+    await t.mutation(internal.cinemas.createCinemas, {
       cinemas: [
         makeCinema({
           externalId: 701,
@@ -219,7 +219,7 @@ describe("getAllCinemas", () => {
   test("distance property is present when userLat/userLon provided", async () => {
     const t = convexTest(schema);
 
-    await t.mutation(api.cinemas.createCinemas, {
+    await t.mutation(internal.cinemas.createCinemas, {
       cinemas: [makeCinema({ externalId: 801, groupId: "GD" })],
     });
 
@@ -243,7 +243,7 @@ describe("getCinemaById", () => {
   test("returns the cinema when found by externalId", async () => {
     const t = convexTest(schema);
 
-    await t.mutation(api.cinemas.createCinemas, {
+    await t.mutation(internal.cinemas.createCinemas, {
       cinemas: [makeCinema({ externalId: 901, displayName: "Found Cinema", groupId: "GF" })],
     });
 
@@ -263,7 +263,7 @@ describe("getCinemaById", () => {
   test("returns the correct cinema among multiple cinemas", async () => {
     const t = convexTest(schema);
 
-    await t.mutation(api.cinemas.createCinemas, {
+    await t.mutation(internal.cinemas.createCinemas, {
       cinemas: [
         makeCinema({ externalId: 1001, displayName: "Alpha", groupId: "GA" }),
         makeCinema({ externalId: 1002, displayName: "Beta", groupId: "GB" }),
@@ -284,7 +284,7 @@ describe("getCinemasByMovieId", () => {
   test("returns cinemas that have events for the given movie", async () => {
     const t = convexTest(schema);
 
-    await t.mutation(api.cinemas.createCinemas, {
+    await t.mutation(internal.cinemas.createCinemas, {
       cinemas: [
         makeCinema({ externalId: 2001, displayName: "Has Event Cinema", groupId: "GHE" }),
         makeCinema({ externalId: 2002, displayName: "No Event Cinema", groupId: "GNE" }),
@@ -313,7 +313,7 @@ describe("getCinemasByMovieId", () => {
   test("excludes cinemas with no events for that movie", async () => {
     const t = convexTest(schema);
 
-    await t.mutation(api.cinemas.createCinemas, {
+    await t.mutation(internal.cinemas.createCinemas, {
       cinemas: [
         makeCinema({ externalId: 2101, displayName: "Cinema Shows Other", groupId: "GOS" }),
       ],
@@ -339,7 +339,7 @@ describe("getCinemasByMovieId", () => {
   test("each cinema is returned only once even with multiple events", async () => {
     const t = convexTest(schema);
 
-    await t.mutation(api.cinemas.createCinemas, {
+    await t.mutation(internal.cinemas.createCinemas, {
       cinemas: [makeCinema({ externalId: 2201, displayName: "Multi-Event Cinema", groupId: "GME" })],
     });
 
@@ -368,7 +368,7 @@ describe("getCinemasByMovieId", () => {
   test("returns empty array when movie has no events at all", async () => {
     const t = convexTest(schema);
 
-    await t.mutation(api.cinemas.createCinemas, {
+    await t.mutation(internal.cinemas.createCinemas, {
       cinemas: [makeCinema({ externalId: 2301, groupId: "GNA" })],
     });
 
@@ -386,7 +386,7 @@ describe("getCinemasByMovieId", () => {
     const userLat = 44.4268;
     const userLon = 26.1025;
 
-    await t.mutation(api.cinemas.createCinemas, {
+    await t.mutation(internal.cinemas.createCinemas, {
       cinemas: [
         makeCinema({
           externalId: 2401,

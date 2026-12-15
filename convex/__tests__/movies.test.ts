@@ -7,7 +7,7 @@
 import { describe, test, expect } from "vitest";
 import { convexTest } from "convex-test";
 import schema from "../schema";
-import { api } from "../_generated/api";
+import { api, internal } from "../_generated/api";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -108,7 +108,7 @@ describe("createMovies", () => {
   test("inserts a new movie and returns count=1", async () => {
     const t = convexTest(schema);
 
-    const result = await t.mutation(api.movies.createMovies, {
+    const result = await t.mutation(internal.movies.createMovies, {
       movies: [makeMovieInput({ externalId: "MOV-NEW" })],
     });
 
@@ -118,12 +118,12 @@ describe("createMovies", () => {
   test("upserting same externalId updates the record — count stays 0 on second call", async () => {
     const t = convexTest(schema);
 
-    const first = await t.mutation(api.movies.createMovies, {
+    const first = await t.mutation(internal.movies.createMovies, {
       movies: [makeMovieInput({ externalId: "MOV-UPSERT", name: "Original Name" })],
     });
     expect(first.count).toBe(1);
 
-    const second = await t.mutation(api.movies.createMovies, {
+    const second = await t.mutation(internal.movies.createMovies, {
       movies: [makeMovieInput({ externalId: "MOV-UPSERT", name: "Updated Name" })],
     });
     expect(second.count).toBe(0);
@@ -138,7 +138,7 @@ describe("createMovies", () => {
   test("batch inserts multiple distinct movies — count equals number of new movies", async () => {
     const t = convexTest(schema);
 
-    const result = await t.mutation(api.movies.createMovies, {
+    const result = await t.mutation(internal.movies.createMovies, {
       movies: [
         makeMovieInput({ externalId: "BATCH-1", name: "Batch Movie A" }),
         makeMovieInput({ externalId: "BATCH-2", name: "Batch Movie B" }),
@@ -152,11 +152,11 @@ describe("createMovies", () => {
   test("mixed batch: some new, some existing — count reflects only new inserts", async () => {
     const t = convexTest(schema);
 
-    await t.mutation(api.movies.createMovies, {
+    await t.mutation(internal.movies.createMovies, {
       movies: [makeMovieInput({ externalId: "EXISTING-1" })],
     });
 
-    const result = await t.mutation(api.movies.createMovies, {
+    const result = await t.mutation(internal.movies.createMovies, {
       movies: [
         makeMovieInput({ externalId: "EXISTING-1" }), // existing
         makeMovieInput({ externalId: "NEW-1" }),        // new
@@ -478,7 +478,7 @@ describe("getMovieById", () => {
   test("returns the movie when found by externalId", async () => {
     const t = convexTest(schema);
 
-    await t.mutation(api.movies.createMovies, {
+    await t.mutation(internal.movies.createMovies, {
       movies: [makeMovieInput({ externalId: "FIND-ME", name: "The Found Movie" })],
     });
 
@@ -500,7 +500,7 @@ describe("getMovieById", () => {
   test("returns the correct movie when multiple movies exist", async () => {
     const t = convexTest(schema);
 
-    await t.mutation(api.movies.createMovies, {
+    await t.mutation(internal.movies.createMovies, {
       movies: [
         makeMovieInput({ externalId: "MULTI-A", name: "Movie A" }),
         makeMovieInput({ externalId: "MULTI-B", name: "Movie B" }),

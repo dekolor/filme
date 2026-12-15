@@ -4,7 +4,7 @@
  * This file replaces src/server/api/routers/movieEvent.ts
  */
 
-import { query, mutation } from "./_generated/server";
+import { query, internalMutation } from "./_generated/server";
 import { v } from "convex/values";
 import { DateTime } from "luxon";
 
@@ -28,7 +28,7 @@ const movieEventSchema = v.object({
  * Create multiple movie events (upsert operation)
  * Replaces: movieEventRouter.create
  */
-export const createMovieEvents = mutation({
+export const createMovieEvents = internalMutation({
   args: {
     events: v.array(movieEventSchema),
   },

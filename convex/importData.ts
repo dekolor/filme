@@ -7,7 +7,7 @@
  * Usage: npx convex run importData:importFromPostgres
  */
 
-import { mutation, internalMutation } from "./_generated/server";
+import { internalMutation } from "./_generated/server";
 import { v } from "convex/values";
 
 // Schema for imported data
@@ -63,7 +63,7 @@ const eventSchema = v.object({
  * 1. Run: npx tsx scripts/export-to-convex.ts
  * 2. Run: npx convex run importData:importFromPostgres --data "$(cat convex-migration-data.json)"
  */
-export const importFromPostgres = mutation({
+export const importFromPostgres = internalMutation({
   args: {
     data: v.object({
       cinemas: v.array(cinemaSchema),

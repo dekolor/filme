@@ -4,7 +4,7 @@
  * This file replaces src/server/api/routers/movie.ts
  */
 
-import { query, mutation } from "./_generated/server";
+import { query, internalMutation } from "./_generated/server";
 import { v } from "convex/values";
 import { deduplicateMovies } from "./lib/movieUtils";
 
@@ -26,7 +26,7 @@ const movieSchema = v.object({
  * Create multiple movies (upsert operation)
  * Replaces: movieRouter.create
  */
-export const createMovies = mutation({
+export const createMovies = internalMutation({
   args: {
     movies: v.array(movieSchema),
   },
@@ -179,41 +179,5 @@ export const searchMovies = query({
     });
 
     return deduplicateMovies(filtered);
-  },
-});
-
-/**
- * Update a movie with TMDB data
- * Internal mutation used by data fetcher
- */
-export const updateMovieWithTMDB = mutation({
-  args: {
-    externalId: v.string(),
-    imdbId: v.optional(v.string()),
-    description: v.optional(v.string()),
-    tmdbPopularity: v.optional(v.float64()),
-    posterLink: v.optional(v.string()),
-  },
-  handler: async (ctx, args) => {
-    const movie = await ctx.db
-      .query("movies")
-      .withIndex("by_externalId", (q) => q.eq("externalId", args.externalId))
-      .first();
-
-    if (movie) {
-      const updateData: {
-        imdbId?: string;
-        description?: string;
-        tmdbPopularity?: number;
-        posterLink?: string;
-      } = {};
-      if (args.imdbId !== undefined) updateData.imdbId = args.imdbId;
-      if (args.description !== undefined) updateData.description = args.description;
-      if (args.tmdbPopularity !== undefined)
-        updateData.tmdbPopularity = args.tmdbPopularity;
-      if (args.posterLink !== undefined) updateData.posterLink = args.posterLink;
-
-      await ctx.db.patch(movie._id, updateData);
-    }
   },
 });
