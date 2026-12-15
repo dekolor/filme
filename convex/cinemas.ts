@@ -4,7 +4,7 @@
  * This file replaces src/server/api/routers/cinema.ts
  */
 
-import { query, mutation } from "./_generated/server";
+import { query, internalMutation } from "./_generated/server";
 import { v } from "convex/values";
 import { DateTime } from "luxon";
 import { sortCinemasByDistance } from "./lib/distance";
@@ -28,7 +28,7 @@ const cinemaSchema = v.object({
  * Create multiple cinemas (upsert operation)
  * Replaces: cinemaRouter.create
  */
-export const createCinemas = mutation({
+export const createCinemas = internalMutation({
   args: {
     cinemas: v.array(cinemaSchema),
   },

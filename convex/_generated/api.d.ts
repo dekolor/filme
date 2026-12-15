@@ -19,7 +19,6 @@ import type * as lib_movieUtils from "../lib/movieUtils.js";
 import type * as movieEvents from "../movieEvents.js";
 import type * as movies from "../movies.js";
 import type * as testSeed from "../testSeed.js";
-import type * as triggerFetch from "../triggerFetch.js";
 
 import type {
   ApiFromModules,
@@ -39,7 +38,6 @@ declare const fullApi: ApiFromModules<{
   movieEvents: typeof movieEvents;
   movies: typeof movies;
   testSeed: typeof testSeed;
-  triggerFetch: typeof triggerFetch;
 }>;
 
 /**
